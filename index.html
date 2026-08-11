@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Misión Palabras - Danilo Orozco</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Trebuchet MS','Segoe UI',Verdana,Arial,sans-serif}
+h1,h2,button,.header,.tutorial-box b,.pname,#turnBanner{
+  font-family:'Comic Sans MS','Trebuchet MS',cursive,sans-serif;
+}
+h1{letter-spacing:.5px}
+body{
+  background:linear-gradient(135deg,#4facfe,#00c6ff);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+}
+.container{
+  background:#fff;
+  width:100%;
+  max-width:850px;
+  border-radius:20px;
+  box-shadow:0 10px 30px rgba(0,0,0,.25);
+  overflow:hidden;
+}
+.header{
+  background:#1565c0;
+  color:white;
+  padding:25px;
+  text-align:center;
+}
+.header h1{font-size:36px;margin-bottom:10px}
+.header p{font-size:18px}
+#playerGreeting{font-size:16px;margin-top:8px;opacity:.9}
+#turnBanner{
+  display:none;
+  text-align:center;
+  background:#fff3e0;
+  padding:12px;
+  font-size:20px;
+  font-weight:bold;
+  color:#e65100;
+}
+.scoreboard{
+  display:none;
+  gap:10px;
+  flex-wrap:wrap;
+  justify-content:center;
+  padding:12px 20px;
+  background:#f5f5f5;
+}
+.player-card{
+  background:#e3f2fd;
+  border-radius:10px;
+  padding:10px 14px;
+  text-align:center;
+  min-width:110px;
+  border:3px solid transparent;
+}
+.player-card.active{
+  border-color:#fb8c00;
+  background:#fff3e0;
+}
+.player-card.eliminated{
+  opacity:.4;
+}
+.player-card .pname{font-weight:bold;color:#0d47a1;font-size:14px}
+.player-card .pscore{font-size:18px;color:#1565c0;font-weight:bold}
+.player-card .plives{font-size:14px}
+.info{
+  display:flex;
+  justify-content:space-around;
+  background:#e3f2fd;
+  padding:15px;
+  flex-wrap:wrap;
+}
+.info div{
+  font-weight:bold;
+  color:#0d47a1;
+}
+.time-low{color:#c62828 !important}
+.progress{
+  width:100%;
+  height:12px;
+  background:#ddd;
+}
+.progress-bar{
+  width:100%;
+  height:100%;
+  background:#43a047;
+  transition:.5s;
+}
+.game{
+  padding:30px;
+}
+.card{
+  background:#f5f5f5;
+  border-radius:15px;
+  padding:30px;
+  margin-bottom:25px;
+}
+.question{
+  font-size:28px;
+  color:#222;
+  text-align:center;
+  margin-bottom:20px;
+}
+.hint{
+  font-size:18px;
+  color:#555;
+  text-align:center;
+}
+.buttons{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+}
+button{
+  padding:18px;
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+  font-size:20px;
+  font-weight:bold;
+  transition:.3s;
+}
+button:hover:not(:disabled){
+  transform:scale(1.05);
+}
+button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+  transform:none;
+}
+.paronima{
+  background:#1e88e5;
+  color:white;
+}
+.polisemica{
+  background:#43a047;
+  color:white;
+}
+.result{
+  margin-top:25px;
+  text-align:center;
+  font-size:22px;
+  font-weight:bold;
+  min-height:70px;
+}
+.footer{
+  text-align:center;
+  padding:20px;
+}
+.restart{
+  background:#fb8c00;
+  color:white;
+}
+.start-screen,.tutorial-screen,.review-screen{
+  padding:50px;
+  text-align:center;
+}
+.start-screen h1,.tutorial-screen h1,.review-screen h1{
+  color:#1565c0;
+  font-size:42px;
+  margin-bottom:20px;
+}
+.start-screen p,.tutorial-screen p{
+  font-size:22px;
+  margin-bottom:10px;
+}
+.name-input{
+  font-size:20px;
+  padding:12px 16px;
+  border:2px solid #1565c0;
+  border-radius:10px;
+  width:100%;
+  max-width:320px;
+  margin:10px auto;
+  text-align:center;
+  display:block;
+}
+.start-btn{
+  background:#43a047;
+  color:white;
+  padding:20px 40px;
+  font-size:24px;
+}
+.count-btn{
+  background:#1e88e5;
+  color:white;
+  padding:18px 30px;
+  font-size:22px;
+}
+.count-row{
+  display:flex;
+  justify-content:center;
+  gap:15px;
+  flex-wrap:wrap;
+  margin:20px 0;
+}
+.tutorial-box{
+  text-align:left;
+  background:#f5f5f5;
+  border-radius:15px;
+  padding:25px;
+  margin:25px 0;
+  font-size:17px;
+  line-height:1.6;
+  color:#333;
+}
+.tutorial-box b.paro{color:#1565c0}
+.tutorial-box b.poli{color:#2e7d32}
+.tutorial-box .tip{
+  margin-top:15px;
+  padding:15px;
+  background:#fff3e0;
+  border-left:5px solid #fb8c00;
+  border-radius:8px;
+}
+.review-screen{text-align:left}
+.review-screen h1{text-align:center}
+.review-item{
+  background:#fdecea;
+  border-left:5px solid #e53935;
+  border-radius:8px;
+  padding:15px 20px;
+  margin-bottom:15px;
+}
+.review-item b{color:#c62828}
+.review-empty{
+  text-align:center;
+  font-size:20px;
+  color:#2e7d32;
+  font-weight:bold;
+  padding:20px;
+}
+#diploma{
+  display:none;
+  padding:40px;
+  text-align:center;
+}
+#diploma h1{
+  color:#1565c0;
+  font-size:42px;
+}
+#diploma .cert{
+  border:8px solid #1565c0;
+  border-radius:20px;
+  padding:30px;
+  margin-top:20px;
+}
+#diploma p{
+  font-size:22px;
+  margin:15px 0;
+}
+.score-final{
+  font-size:36px;
+  color:#43a047;
+  font-weight:bold;
+}
+#confetti{
+  position:fixed;
+  top:0;left:0;
+  width:100%;height:100%;
+  overflow:hidden;
+  pointer-events:none;
+  z-index:999;
+}
+.confetti-piece{
+  position:absolute;
+  top:-20px;
+  width:10px;
+  height:14px;
+  opacity:.9;
+  border-radius:2px;
+  animation:confetti-fall linear forwards;
+}
+@keyframes confetti-fall{
+  to{transform:translateY(110vh) rotate(360deg);opacity:0}
+}
+@media(max-width:600px){
+  .buttons{
+    grid-template-columns:1fr;
+  }
+  .question{
+    font-size:22px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div id="confetti"></div>
+
+<div class="container">
+
+<div id="start" class="start-screen">
+
+<h1>🎮 MISIÓN PALABRAS</h1>
+
+<p style="font-size:16px;color:#555"><strong>Juego creado por:</strong> Danilo Orozco — Grado 5.º — INTERCODECOL</p>
+
+<br>
+
+<p>¿Cómo quieres jugar?</p>
+
+<div class="count-row">
+<button class="start-btn" onclick="mostrarConfiguracionIndividual()">🧍 Un jugador</button>
+<button class="start-btn" onclick="mostrarConfiguracionGrupal()">👥 Varios jugadores (competir)</button>
+</div>
+
+</div>
+
+<div id="single-setup" class="start-screen" style="display:none">
+
+<h1>🧍 Un jugador</h1>
+
+<p>¿Cómo te llamas?</p>
+<input type="text" id="playerName" class="name-input" maxlength="30" placeholder="Escribe tu nombre">
+
+<br>
+
+<button class="start-btn" onclick="irATutorialIndividual()">🚀 Continuar</button>
+<br><br>
+<button class="restart" onclick="volverASeleccionModo()">⬅ Volver</button>
+
+</div>
+
+<div id="multi-setup" class="start-screen" style="display:none">
+
+<h1>👥 Modo Competencia</h1>
+
+<p>¿Cuántos jugadores van a competir?</p>
+
+<div class="count-row">
+<button class="count-btn" onclick="establecerCantidadJugadores(2)">2</button>
+<button class="count-btn" onclick="establecerCantidadJugadores(3)">3</button>
+<button class="count-btn" onclick="establecerCantidadJugadores(4)">4</button>
+</div>
+
+<div id="multiNamesBox" style="display:none">
+<div id="multiNameInputs"></div>
+<br>
+<button class="start-btn" onclick="irATutorialGrupal()">🚀 Continuar</button>
+</div>
+
+<br><br>
+<button class="restart" onclick="volverASeleccionModo()">⬅ Volver</button>
+
+</div>
+
+<div id="tutorial" class="tutorial-screen" style="display:none">
+
+<h1>📖 Antes de empezar...</h1>
+
+<div class="tutorial-box">
+<p><b class="paro">📘 Parónimas:</b> son <u>dos palabras distintas</u> que se escriben o suenan muy parecido, pero significan cosas diferentes.<br>
+Ejemplo: <b>actitud</b> (forma de actuar) / <b>aptitud</b> (capacidad para algo).</p>
+<br>
+<p><b class="poli">📗 Polisémicas:</b> es <u>una misma palabra</u> que tiene varios significados distintos según el contexto.<br>
+Ejemplo: <b>banco</b> (asiento) / <b>banco</b> (entidad financiera).</p>
+<div class="tip">💡 Truco: en el juego siempre verás dos textos separados por "/". Lee con atención: si son <b>dos palabras diferentes</b> que se parecen → es <b class="paro">Parónima</b>. Si es <b>la misma palabra repetida</b> con dos significados → es <b class="poli">Polisémica</b>. ¡No te fijes solo en la barra "/", fíjate en las palabras!</div>
+</div>
+
+<button class="start-btn" onclick="comenzarJuego()">🚀 Comenzar juego</button>
+<br><br>
+<button class="restart" onclick="irAlInicio()">🏠 Volver al inicio</button>
+
+</div>
+
+<div id="game" style="display:none">
+
+<div class="header">
+
+<h1>🌟 Misión Palabras</h1>
+
+<p>Identifica si la palabra es <strong>Parónima</strong> o <strong>Polisémica</strong></p>
+<p id="playerGreeting"></p>
+
+</div>
+
+<div id="turnBanner"></div>
+<div id="scoreboard" class="scoreboard"></div>
+
+<div class="info">
+
+<div>⭐ Puntos: <span id="score">0</span></div>
+<div>❤️ Vidas: <span id="lives">3</span></div>
+<div>⏱️ Tiempo: <span id="time">15</span>s</div>
+<div>📚 Pregunta: <span id="count">1</span>/40</div>
+
+</div>
+
+<div class="progress">
+
+<div class="progress-bar" id="bar"></div>
+
+</div>
+
+<div class="game">
+
+<div class="card">
+
+<div class="question" id="question"></div>
+
+<div class="hint" id="hint"></div>
+
+</div>
+
+<div class="buttons">
+
+<button class="paronima" id="btnParonima" onclick="manejarRespuesta('paronima')">📘 Parónima</button>
+
+<button class="polisemica" id="btnPolisemica" onclick="manejarRespuesta('polisemica')">📗 Polisémica</button>
+
+</div>
+
+<div class="result" id="result"></div>
+
+</div>
+
+<div class="footer">
+
+<button class="restart" onclick="reiniciarJuego()">🔄 Reiniciar</button>
+<button class="restart" onclick="irAlInicio()">🏠 Volver al inicio</button>
+
+</div>
+
+</div>
+
+<div id="review" class="review-screen" style="display:none">
+
+<h1>📋 Repaso</h1>
+<div id="reviewList"></div>
+<div style="text-align:center;margin-top:20px">
+<button class="start-btn" onclick="irADiploma()">🏆 Ver mi certificado</button>
+<br><br>
+<button class="restart" onclick="irAlInicio()">🏠 Volver al inicio</button>
+</div>
+
+</div>
+
+<div id="ranking" class="review-screen" style="display:none">
+
+<h1>🏁 Resultados</h1>
+<div id="rankingList"></div>
+
+<div style="text-align:center;margin-top:25px">
+<label style="font-size:16px">Repasar palabras falladas de:</label><br>
+<select id="reviewSelect" class="name-input" style="display:inline-block;width:auto" onchange="mostrarRepasoJugador()"></select>
+<div id="multiReviewList" style="margin-top:15px"></div>
+</div>
+
+<div style="text-align:center;margin-top:25px">
+<button class="start-btn" onclick="mostrarDiplomaCampeon()">🏆 Ver certificado del campeón</button>
+<br><br>
+<button class="restart" onclick="reiniciarJuego()">🔄 Repetir con los mismos jugadores</button>
+<br><br>
+<button class="restart" onclick="irAlInicio()">🏠 Volver al inicio</button>
+</div>
+
+</div>
+
+<div id="diploma">
+
+<div class="cert">
+
+<h1>🏆 DIPLOMA</h1>
+
+<p>Se otorga el presente diploma a</p>
+
+<h2 id="diplomaName" style="font-size:36px;color:#1565c0"></h2>
+
+<p>Por completar exitosamente el juego</p>
+
+<p><strong>Misión Palabras: Parónimas y Polisémicas</strong></p>
+
+<p class="score-final" id="finalScore"></p>
+
+<p>¡Excelente trabajo! 🌟</p>
+
+<button class="start-btn" onclick="reiniciarJuego()">Jugar nuevamente</button>
+<br><br>
+<button class="restart" onclick="irAlInicio()">🏠 Volver al inicio</button>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+/* ==========================================================================
+   MISIÓN PALABRAS — lógica del juego
+   Este archivo contiene TODO el juego: estilos, pantallas (HTML) y la
+   lógica en JavaScript. Todo el código está comentado en español para
+   que cualquier persona (aunque no sea programadora) pueda entender
+   qué hace cada parte.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   BANCO DE PALABRAS
+   Cada elemento del arreglo "preguntas" es una palabra o par de palabras
+   que el jugador debe clasificar. Campos de cada objeto:
+     texto        -> lo que se muestra en pantalla
+     pista        -> ayuda que aparece debajo de la palabra
+     tipo         -> "paronima" o "polisemica" (la respuesta correcta)
+     explicacion  -> texto que se muestra al responder, explicando el porqué
+   -------------------------------------------------------------------------- */
+const preguntas=[
+{texto:"cocer / coser",pista:"Una significa cocinar y la otra unir telas.",tipo:"paronima",explicacion:"«cocer» y «coser» son parónimas: se escriben casi igual, pero «cocer» es preparar alimentos con calor y «coser» es unir tela con hilo y aguja."},
+{texto:"banco (asiento) / banco (entidad financiera)",pista:"Puede ser un asiento o una entidad financiera.",tipo:"polisemica",explicacion:"«banco» es polisémica: es la misma palabra, pero según el contexto puede ser un asiento para sentarse o una entidad financiera."},
+{texto:"absorber / absolver",pista:"Una es tomar un líquido y la otra perdonar.",tipo:"paronima",explicacion:"«absorber» y «absolver» son parónimas: se parecen en la escritura, pero «absorber» es atraer o retener un líquido y «absolver» es perdonar una culpa."},
+{texto:"gato (animal) / gato (herramienta para el carro)",pista:"Puede ser un animal o una herramienta para levantar un carro.",tipo:"polisemica",explicacion:"«gato» es polisémica: es la misma palabra, pero puede nombrar al animal felino o a la herramienta que levanta un carro."},
+{texto:"actitud / aptitud",pista:"Una es la manera de actuar y la otra una capacidad.",tipo:"paronima",explicacion:"«actitud» y «aptitud» son parónimas: solo cambia una letra, pero «actitud» es la forma de comportarse y «aptitud» es la capacidad para hacer algo."},
+{texto:"hoja (de árbol) / hoja (de papel)",pista:"Puede ser de un árbol o de papel.",tipo:"polisemica",explicacion:"«hoja» es polisémica: es la misma palabra para la parte verde de una planta y para una lámina de papel."},
+{texto:"especia / especie",pista:"Una es un condimento y la otra un tipo de ser vivo.",tipo:"paronima",explicacion:"«especia» y «especie» son parónimas: se escriben parecido, pero «especia» es un condimento y «especie» es un tipo de ser vivo."},
+{texto:"pico (de un ave) / pico (de una montaña)",pista:"Puede ser el de un ave o el de una montaña.",tipo:"polisemica",explicacion:"«pico» es polisémica: es la misma palabra para el pico de un ave y la punta más alta de una montaña."},
+{texto:"grabar / gravar",pista:"Una es registrar sonido y la otra imponer un impuesto.",tipo:"paronima",explicacion:"«grabar» y «gravar» son parónimas: solo cambia una letra, pero «grabar» es registrar sonido o imagen y «gravar» es imponer un impuesto."},
+{texto:"vela (de un barco) / vela (de cera)",pista:"Puede ser la tela de un barco o una vela de cera para alumbrar.",tipo:"polisemica",explicacion:"«vela» es polisémica: es la misma palabra para la tela que impulsa un barco y para la vela de cera que alumbra."},
+{texto:"revelar / rebelar",pista:"Una es descubrir y la otra sublevarse.",tipo:"paronima",explicacion:"«revelar» y «rebelar» son parónimas: se escuchan casi igual, pero «revelar» es descubrir algo oculto y «rebelar» es sublevarse contra algo."},
+{texto:"planta (ser vivo) / planta (piso de un edificio)",pista:"Puede ser un ser vivo o un piso de un edificio.",tipo:"polisemica",explicacion:"«planta» es polisémica: es la misma palabra para un ser vivo vegetal y para un piso o nivel de un edificio."},
+{texto:"cima / sima",pista:"Una es la parte alta y la otra una gran profundidad.",tipo:"paronima",explicacion:"«cima» y «sima» son parónimas: suenan igual, pero «cima» es la parte más alta de algo y «sima» es una gran cavidad profunda."},
+{texto:"corona (de un rey) / corona (parte de un diente)",pista:"Puede ser la de un rey o una parte de un diente.",tipo:"polisemica",explicacion:"«corona» es polisémica: es la misma palabra para el adorno real en la cabeza y para la parte visible de un diente."},
+{texto:"casar / cazar",pista:"Una es unir en matrimonio y la otra perseguir animales.",tipo:"paronima",explicacion:"«casar» y «cazar» son parónimas: suenan parecido, pero «casar» es unir en matrimonio y «cazar» es perseguir animales."},
+{texto:"sierra (herramienta) / sierra (cordillera)",pista:"Puede ser una herramienta o una cordillera.",tipo:"polisemica",explicacion:"«sierra» es polisémica: es la misma palabra para la herramienta de cortar y para una cadena de montañas."},
+{texto:"honda / onda",pista:"Una es un arma y la otra una vibración.",tipo:"paronima",explicacion:"«honda» y «onda» son parónimas: se escriben casi igual, pero «honda» es un arma para lanzar piedras y «onda» es una vibración que se propaga."},
+{texto:"ratón (animal) / ratón (del computador)",pista:"Puede ser un animal o un dispositivo del computador.",tipo:"polisemica",explicacion:"«ratón» es polisémica: es la misma palabra para el pequeño roedor y para el dispositivo que se usa con el computador."},
+{texto:"perjuicio / prejuicio",pista:"Una es un daño y la otra una opinión anticipada.",tipo:"paronima",explicacion:"«perjuicio» y «prejuicio» son parónimas: se parecen mucho, pero «perjuicio» es un daño causado y «prejuicio» es una opinión formada sin conocer bien algo."},
+{texto:"llave (para abrir puertas) / llave (herramienta mecánica)",pista:"Puede abrir una puerta o servir como herramienta.",tipo:"polisemica",explicacion:"«llave» es polisémica: es la misma palabra para el objeto que abre puertas y para una herramienta mecánica."},
+{texto:"tubo / tuvo",pista:"Una es un objeto y la otra un verbo.",tipo:"paronima",explicacion:"«tubo» y «tuvo» son parónimas: suenan igual, pero «tubo» es un objeto cilíndrico hueco y «tuvo» es una forma del verbo tener."},
+{texto:"cola (de un animal) / cola (fila de personas)",pista:"Puede ser la de un animal o una fila de personas.",tipo:"polisemica",explicacion:"«cola» es polisémica: es la misma palabra para la parte trasera de un animal y para una fila de personas."},
+{texto:"infligir / infringir",pista:"Una es causar un daño y la otra quebrantar una ley.",tipo:"paronima",explicacion:"«infligir» e «infringir» son parónimas: se escriben casi igual, pero «infligir» es causar un daño o castigo y «infringir» es quebrantar una ley o norma."},
+{texto:"puente (que une lugares) / puente (prótesis dental)",pista:"Puede unir dos lugares o ser una prótesis dental.",tipo:"polisemica",explicacion:"«puente» es polisémica: es la misma palabra para la construcción que une dos lugares y para una prótesis dental."},
+{texto:"aprender / aprehender",pista:"Una es adquirir conocimiento y la otra capturar.",tipo:"paronima",explicacion:"«aprender» y «aprehender» son parónimas: se parecen en la escritura, pero «aprender» es adquirir conocimiento y «aprehender» es capturar a alguien."},
+{texto:"diente (de la boca) / diente (de un engranaje)",pista:"Puede ser parte de la boca o de un engranaje.",tipo:"polisemica",explicacion:"«diente» es polisémica: es la misma palabra para la pieza de la boca y para cada saliente de un engranaje."},
+{texto:"sesión / cesión",pista:"Una es una reunión y la otra entregar un derecho.",tipo:"paronima",explicacion:"«sesión» y «cesión» son parónimas: suenan igual, pero «sesión» es una reunión o encuentro y «cesión» es entregar un derecho a otra persona."},
+{texto:"cabo (accidente geográfico) / cabo (rango militar)",pista:"Puede ser un accidente geográfico o un rango militar.",tipo:"polisemica",explicacion:"«cabo» es polisémica: es la misma palabra para una punta de tierra que entra al mar y para un rango militar."},
+{texto:"acerbo / acervo",pista:"Una significa áspero y la otra patrimonio cultural.",tipo:"paronima",explicacion:"«acerbo» y «acervo» son parónimas: solo cambia una letra, pero «acerbo» significa áspero o cruel y «acervo» es un conjunto de bienes o patrimonio cultural."},
+{texto:"cura (sacerdote) / cura (tratamiento médico)",pista:"Puede ser un sacerdote o el tratamiento de una enfermedad.",tipo:"polisemica",explicacion:"«cura» es polisémica: es la misma palabra para un sacerdote y para el tratamiento que sana una enfermedad."},
+{texto:"afectar / efectuar",pista:"Una es producir un efecto y la otra realizar algo.",tipo:"paronima",explicacion:"«afectar» y «efectuar» son parónimas: se parecen en la escritura, pero «afectar» es producir un efecto sobre algo y «efectuar» es realizar o llevar a cabo una acción."},
+{texto:"letra (símbolo del abecedario) / letra (de una canción)",pista:"Puede ser un símbolo del abecedario o el texto de una canción.",tipo:"polisemica",explicacion:"«letra» es polisémica: es la misma palabra para cada símbolo del abecedario y para el texto que se canta en una canción."},
+{texto:"espiar / expiar",pista:"Una es observar secretamente y la otra pagar una culpa.",tipo:"paronima",explicacion:"«espiar» y «expiar» son parónimas: se escriben casi igual, pero «espiar» es observar en secreto y «expiar» es pagar o reparar una culpa."},
+{texto:"muñeca (juguete) / muñeca (parte del brazo)",pista:"Puede ser un juguete o una parte del brazo.",tipo:"polisemica",explicacion:"«muñeca» es polisémica: es la misma palabra para el juguete infantil y para la articulación entre la mano y el brazo."},
+{texto:"botar / votar",pista:"Una es arrojar y la otra elegir en una elección.",tipo:"paronima",explicacion:"«botar» y «votar» son parónimas: suenan igual, pero «botar» es arrojar o tirar algo y «votar» es elegir en una elección."},
+{texto:"capital (ciudad principal) / capital (dinero)",pista:"Puede ser una ciudad principal o una cantidad de dinero.",tipo:"polisemica",explicacion:"«capital» es polisémica: es la misma palabra para la ciudad principal de un país y para una cantidad de dinero."},
+{texto:"basto / vasto",pista:"Una significa tosco y la otra muy extenso.",tipo:"paronima",explicacion:"«basto» y «vasto» son parónimas: suenan igual, pero «basto» significa tosco o grosero y «vasto» significa muy extenso o amplio."},
+{texto:"órgano (parte del cuerpo) / órgano (instrumento musical)",pista:"Puede ser una parte del cuerpo o un instrumento musical.",tipo:"polisemica",explicacion:"«órgano» es polisémica: es la misma palabra para una parte del cuerpo y para un instrumento musical."},
+{texto:"echo / hecho",pista:"Una es del verbo echar y la otra del verbo hacer.",tipo:"paronima",explicacion:"«echo» y «hecho» son parónimas: suenan parecido, pero «echo» viene del verbo echar y «hecho» viene del verbo hacer (o significa un suceso)."},
+{texto:"boca (de una persona) / boca (entrada de un río)",pista:"Puede ser la de una persona o la entrada de un río.",tipo:"polisemica",explicacion:"«boca» es polisémica: es la misma palabra para la parte del cuerpo y para la entrada de un río al mar."},
+{texto:"asar / azar",pista:"Una es cocinar al fuego y la otra es la casualidad.",tipo:"paronima",explicacion:"«asar» y «azar» son parónimas: suenan igual, pero «asar» es cocinar al fuego directo y «azar» es la casualidad o la suerte."},
+{texto:"adoptar / adaptar",pista:"Una es acoger legalmente y la otra es ajustar algo a una situación.",tipo:"paronima",explicacion:"«adoptar» y «adaptar» son parónimas: se parecen mucho, pero «adoptar» es acoger legalmente (por ejemplo a un hijo) y «adaptar» es ajustar algo a una nueva situación."},
+{texto:"consejo / concejo",pista:"Uno es una recomendación y el otro una junta de gobierno local.",tipo:"paronima",explicacion:"«consejo» y «concejo» son parónimas: suenan igual, pero «consejo» es una recomendación y «concejo» es una junta de gobierno local, como un ayuntamiento."},
+{texto:"ojear / hojear",pista:"Una es mirar algo rápidamente y la otra es pasar las páginas de un libro.",tipo:"paronima",explicacion:"«ojear» y «hojear» son parónimas: suenan igual, pero «ojear» es mirar algo rápidamente y «hojear» es pasar las páginas de un libro sin leerlo todo."},
+{texto:"errar / herrar",pista:"Una es equivocarse y la otra es poner herraduras a un caballo.",tipo:"paronima",explicacion:"«errar» y «herrar» son parónimas: suenan igual, pero «errar» es equivocarse y «herrar» es poner herraduras a un caballo."},
+{texto:"desecho / deshecho",pista:"Uno es basura o residuo y el otro viene del verbo deshacer.",tipo:"paronima",explicacion:"«desecho» y «deshecho» son parónimas: suenan igual, pero «desecho» es un residuo o basura y «deshecho» es el participio del verbo deshacer, algo que fue deshecho."},
+{texto:"cesto / sexto",pista:"Uno es una canasta y el otro es un número ordinal.",tipo:"paronima",explicacion:"«cesto» y «sexto» son parónimas: suenan parecido, pero «cesto» es una canasta y «sexto» es el número ordinal que sigue al quinto."},
+{texto:"callo / cayó",pista:"Una es una dureza de la piel y la otra viene del verbo caer.",tipo:"paronima",explicacion:"«callo» y «cayó» son parónimas: suenan igual, pero «callo» es una dureza en la piel y «cayó» es una forma del verbo caer."},
+{texto:"abrasar / abrazar",pista:"Una es quemar y la otra es dar un abrazo.",tipo:"paronima",explicacion:"«abrasar» y «abrazar» son parónimas: suenan igual, pero «abrasar» es quemar algo y «abrazar» es dar un abrazo."},
+{texto:"arrollo / arroyo",pista:"Una viene del verbo arrollar y la otra es un río pequeño.",tipo:"paronima",explicacion:"«arrollo» y «arroyo» son parónimas: suenan igual, pero «arrollo» viene del verbo arrollar (atropellar) y «arroyo» es un río pequeño."},
+{texto:"banda (grupo musical) / banda (franja de tela)",pista:"Puede ser un grupo musical o una franja de tela.",tipo:"polisemica",explicacion:"«banda» es polisémica: es la misma palabra para un grupo musical y para una franja o cinta de tela."},
+{texto:"copa (para beber) / copa (trofeo deportivo)",pista:"Puede ser un vaso con pie o un trofeo deportivo.",tipo:"polisemica",explicacion:"«copa» es polisémica: es la misma palabra para el vaso con pie y para el trofeo que se gana en una competencia."},
+{texto:"falda (prenda de vestir) / falda (de una montaña)",pista:"Puede ser una prenda de vestir o la parte baja de una montaña.",tipo:"polisemica",explicacion:"«falda» es polisémica: es la misma palabra para la prenda de vestir y para la parte baja de una montaña."},
+{texto:"cabeza (parte del cuerpo) / cabeza (líder de un grupo)",pista:"Puede ser una parte del cuerpo o el líder de un grupo.",tipo:"polisemica",explicacion:"«cabeza» es polisémica: es la misma palabra para la parte del cuerpo y para la persona que lidera un grupo."},
+{texto:"campo (terreno de cultivo) / campo (área de estudio)",pista:"Puede ser un terreno de cultivo o un área de estudio o trabajo.",tipo:"polisemica",explicacion:"«campo» es polisémica: es la misma palabra para un terreno de cultivo y para un área de conocimiento o trabajo."},
+{texto:"cadena (de metal) / cadena (de televisión)",pista:"Puede ser de metal o un canal de televisión.",tipo:"polisemica",explicacion:"«cadena» es polisémica: es la misma palabra para el objeto de eslabones metálicos y para un canal de televisión."},
+{texto:"papel (hoja para escribir) / papel (rol de un actor)",pista:"Puede ser una hoja para escribir o el rol que interpreta un actor.",tipo:"polisemica",explicacion:"«papel» es polisémica: es la misma palabra para la hoja de escribir y para el rol que interpreta un actor."},
+{texto:"estrella (cuerpo celeste) / estrella (persona famosa)",pista:"Puede ser un cuerpo celeste o una persona muy famosa.",tipo:"polisemica",explicacion:"«estrella» es polisémica: es la misma palabra para el cuerpo celeste que brilla en el cielo y para una persona muy famosa."},
+{texto:"mango (fruta) / mango (parte de una herramienta)",pista:"Puede ser una fruta o la parte de una herramienta que se sostiene con la mano.",tipo:"polisemica",explicacion:"«mango» es polisémica: es la misma palabra para la fruta tropical y para la parte de una herramienta que se agarra con la mano."},
+{texto:"lengua (órgano del cuerpo) / lengua (idioma)",pista:"Puede ser un órgano del cuerpo o un idioma.",tipo:"polisemica",explicacion:"«lengua» es polisémica: es la misma palabra para el órgano de la boca y para un idioma."}
+];
+
+/* --------------------------------------------------------------------------
+   VARIABLES DE ESTADO (memoria del juego)
+   -------------------------------------------------------------------------- */
+let puntaje=0;                     // puntos del jugador individual
+let vidas=3;                       // vidas restantes del jugador individual
+let tiempo=15;                     // segundos restantes de la pregunta actual
+let actual=0;                      // índice de la pregunta actual (modo individual)
+let temporizador;                  // referencia al setInterval() del cronómetro
+let preguntasJuego=[];             // las 40 preguntas ya barajadas para esta partida
+let falladas=[];                   // palabras que el jugador individual respondió mal
+let respondido=false;              // evita que se responda dos veces la misma pregunta
+let nombreEstudiante="Estudiante"; // nombre escrito en el modo de un jugador
+let contextoAudio=null;            // contexto de Web Audio (para los sonidos)
+let modoJuego="single";            // "single" (un jugador) o "multi" (competencia)
+let cantidadJugadores=2;           // cantidad de jugadores elegida en modo competencia
+let nombresJugadoresPendientes=[]; // nombres capturados antes de iniciar la competencia
+let jugadores=[];                  // arreglo con los jugadores de la competencia
+let indiceJugadorActual=-1;        // de quién es el turno en la competencia
+
+/* --------------------------------------------------------------------------
+   UTILIDADES GENERALES
+   -------------------------------------------------------------------------- */
+
+// Reordena al azar los elementos de un arreglo (algoritmo de barajado simple)
+function mezclar(arr){
+  return arr.sort(()=>Math.random()-0.5);
+}
+
+// Crea (una sola vez) el contexto de audio que se usa para generar los sonidos
+function obtenerContextoAudio(){
+  if(!contextoAudio){
+    contextoAudio=new (window.AudioContext||window.webkitAudioContext)();
+  }
+  return contextoAudio;
+}
+
+// Genera un tono corto (un "beep") sin necesidad de archivos de sonido externos
+function reproducirSonido(frecuencia,duracion,tipoOnda,volumen){
+  try{
+    const ctx=obtenerContextoAudio();
+    const oscilador=ctx.createOscillator();
+    const ganancia=ctx.createGain();
+    oscilador.type=tipoOnda||'sine';
+    oscilador.frequency.value=frecuencia;
+    const ahora=ctx.currentTime;
+    ganancia.gain.setValueAtTime(volumen||0.2,ahora);
+    ganancia.gain.linearRampToValueAtTime(0,ahora+duracion);
+    oscilador.connect(ganancia);
+    ganancia.connect(ctx.destination);
+    oscilador.start(ahora);
+    oscilador.stop(ahora+duracion);
+  }catch(e){}
+}
+
+// Sonido de acierto: dos notas ascendentes
+function sonidoCorrecto(){
+  reproducirSonido(660,0.12,'sine',0.2);
+  setTimeout(()=>reproducirSonido(880,0.18,'sine',0.2),120);
+}
+
+// Sonido de error: una nota grave y áspera
+function sonidoIncorrecto(){
+  reproducirSonido(180,0.35,'sawtooth',0.15);
+}
+
+// Dibuja un confeti animado (papelitos de colores cayendo) al ganar/terminar
+function lanzarConfeti(){
+  const colores=['#fb8c00','#43a047','#1e88e5','#e53935','#fdd835','#8e24aa'];
+  const contenedor=document.getElementById('confetti');
+  contenedor.innerHTML='';
+  for(let i=0;i<60;i++){
+    const pieza=document.createElement('div');
+    pieza.className='confetti-piece';
+    pieza.style.left=(Math.random()*100)+'%';
+    pieza.style.background=colores[Math.floor(Math.random()*colores.length)];
+    pieza.style.animationDuration=(2+Math.random()*2)+'s';
+    pieza.style.animationDelay=(Math.random()*0.5)+'s';
+    contenedor.appendChild(pieza);
+  }
+  setTimeout(()=>{contenedor.innerHTML='';},4500);
+}
+
+// Oculta todas las pantallas del juego (se usa antes de mostrar una nueva)
+function ocultarTodasLasPantallas(){
+  ['start','single-setup','multi-setup','tutorial','game','review','ranking','diploma'].forEach(id=>{
+    document.getElementById(id).style.display='none';
+  });
+}
+
+// Vuelve a la pantalla donde se elige "Un jugador" o "Varios jugadores"
+function volverASeleccionModo(){
+  ocultarTodasLasPantallas();
+  document.getElementById('start').style.display='block';
+}
+
+// Muestra el formulario para capturar el nombre del jugador individual
+function mostrarConfiguracionIndividual(){
+  ocultarTodasLasPantallas();
+  document.getElementById('single-setup').style.display='block';
+}
+
+// Muestra el formulario para configurar la competencia (varios jugadores)
+function mostrarConfiguracionGrupal(){
+  ocultarTodasLasPantallas();
+  document.getElementById('multi-setup').style.display='block';
+}
+
+// Genera dinámicamente un campo de texto por cada jugador de la competencia
+function establecerCantidadJugadores(cantidad){
+  cantidadJugadores=cantidad;
+  const caja=document.getElementById('multiNamesBox');
+  const contenedorNombres=document.getElementById('multiNameInputs');
+  contenedorNombres.innerHTML='';
+  for(let i=0;i<cantidad;i++){
+    const campo=document.createElement('input');
+    campo.type='text';
+    campo.className='name-input';
+    campo.placeholder='Nombre del jugador '+(i+1);
+    campo.id='multiName'+i;
+    contenedorNombres.appendChild(campo);
+  }
+  caja.style.display='block';
+}
+
+// Guarda el nombre escrito y pasa al tutorial (modo un jugador)
+function irATutorialIndividual(){
+  const nombreEscrito=document.getElementById('playerName').value.trim();
+  nombreEstudiante=nombreEscrito||"Estudiante";
+  modoJuego="single";
+  ocultarTodasLasPantallas();
+  document.getElementById('tutorial').style.display='block';
+}
+
+// Guarda los nombres escritos y pasa al tutorial (modo competencia)
+function irATutorialGrupal(){
+  nombresJugadoresPendientes=[];
+  for(let i=0;i<cantidadJugadores;i++){
+    const valor=document.getElementById('multiName'+i).value.trim();
+    nombresJugadoresPendientes.push(valor||('Jugador '+(i+1)));
+  }
+  modoJuego="multi";
+  ocultarTodasLasPantallas();
+  document.getElementById('tutorial').style.display='block';
+}
+
+// Botón "Comenzar juego" del tutorial: decide si arranca la partida individual o la competencia
+function comenzarJuego(){
+  if(modoJuego==="multi"){
+    iniciarJuegoGrupal();
+  }else{
+    iniciarJuegoIndividual();
+  }
+}
+
+// Activa o desactiva los botones de respuesta (para que no se pueda responder dos veces)
+function habilitarBotones(habilitado){
+  document.getElementById('btnParonima').disabled=!habilitado;
+  document.getElementById('btnPolisemica').disabled=!habilitado;
+}
+
+// Cuenta regresiva de 15 segundos, compartida por ambos modos de juego.
+// Cuando el tiempo llega a 0 ejecuta la función "alAgotarseTiempo" que se le indique.
+function iniciarTemporizador(alAgotarseTiempo){
+  clearInterval(temporizador);
+  tiempo=15;
+  const elementoTiempo=document.getElementById('time');
+  elementoTiempo.textContent=tiempo;
+  elementoTiempo.classList.remove('time-low');
+  temporizador=setInterval(()=>{
+    tiempo--;
+    elementoTiempo.textContent=tiempo;
+    if(tiempo<=5){elementoTiempo.classList.add('time-low');} // se pone rojo en los últimos 5s
+    if(tiempo<=0){
+      clearInterval(temporizador);
+      alAgotarseTiempo();
+    }
+  },1000);
+}
+
+// Los dos botones de respuesta llaman siempre a esta función, que decide
+// si la respuesta va para la partida individual o para la competencia
+function manejarRespuesta(tipoElegido){
+  if(modoJuego==="multi"){
+    responderGrupal(tipoElegido);
+  }else{
+    responder(tipoElegido);
+  }
+}
+
+/* ==========================================================================
+   MODO: UN JUGADOR
+   ========================================================================== */
+
+// Arranca una partida individual: reinicia el marcador y elige 40 preguntas al azar
+function iniciarJuegoIndividual(){
+  ocultarTodasLasPantallas();
+  document.getElementById('game').style.display='block';
+  document.getElementById('turnBanner').style.display='none';
+  document.getElementById('scoreboard').style.display='none';
+  document.getElementById('playerGreeting').style.display='block';
+  document.getElementById('playerGreeting').textContent='¡Vamos, '+nombreEstudiante+'! 💪';
+  preguntasJuego=mezclar([...preguntas]).slice(0,40); // 40 preguntas al azar del banco de 60
+  puntaje=0;
+  vidas=3;
+  actual=0;
+  falladas=[];
+  actualizarInfo();
+  cargarPregunta();
+}
+
+// Refresca los números que se ven en la barra de información (puntos, vidas, etc.)
+function actualizarInfo(){
+  document.getElementById('score').textContent=puntaje;
+  document.getElementById('lives').textContent=vidas;
+  document.getElementById('count').textContent=actual+1;
+  document.getElementById('bar').style.width=((actual)/40*100)+'%';
+}
+
+// Muestra la siguiente pregunta en pantalla (o termina el juego si ya no quedan)
+function cargarPregunta(){
+  if(actual>=40 || vidas<=0){
+    terminarJuego();
+    return;
+  }
+  respondido=false;
+  habilitarBotones(true);
+  const p=preguntasJuego[actual];
+  document.getElementById('question').textContent=p.texto;
+  document.getElementById('hint').textContent=p.pista;
+  document.getElementById('result').textContent='';
+  iniciarTemporizador(()=>{
+    // se acabó el tiempo sin responder: cuenta como fallo
+    respondido=true;
+    habilitarBotones(false);
+    vidas--;
+    sonidoIncorrecto();
+    falladas.push({texto:p.texto,explicacion:p.explicacion});
+    document.getElementById('result').innerHTML='⏰ Tiempo agotado.<br>'+p.explicacion;
+    document.getElementById('result').style.color='red';
+    actualizarInfo();
+    setTimeout(()=>{actual++;actualizarInfo();cargarPregunta();},2600);
+  });
+}
+
+// Procesa la respuesta del jugador individual (clic en "Parónima" o "Polisémica")
+function responder(tipoElegido){
+  if(respondido)return; // ya se respondió esta pregunta, ignorar clics extra
+  respondido=true;
+  habilitarBotones(false);
+  clearInterval(temporizador);
+  const p=preguntasJuego[actual];
+  if(tipoElegido===p.tipo){
+    puntaje+=10;
+    sonidoCorrecto();
+    document.getElementById('result').innerHTML='✅ ¡Correcto!<br>'+p.explicacion;
+    document.getElementById('result').style.color='green';
+  }else{
+    puntaje=Math.max(0,puntaje-5);
+    vidas--;
+    sonidoIncorrecto();
+    falladas.push({texto:p.texto,explicacion:p.explicacion});
+    document.getElementById('result').innerHTML='❌ Incorrecto. La respuesta correcta era otra.<br>'+p.explicacion;
+    document.getElementById('result').style.color='red';
+  }
+  actualizarInfo();
+  setTimeout(()=>{
+    actual++;
+    actualizarInfo();
+    cargarPregunta();
+  },2600);
+}
+
+// Se llama cuando termina la partida individual (40 preguntas o vidas en 0)
+function terminarJuego(){
+  clearInterval(temporizador);
+  document.getElementById('game').style.display='none';
+  document.getElementById('review').style.display='block';
+  const lista=document.getElementById('reviewList');
+  if(falladas.length===0){
+    lista.innerHTML='<div class="review-empty">🎉 ¡Perfecto! No fallaste ninguna palabra.</div>';
+  }else{
+    lista.innerHTML='<p style="margin-bottom:15px;font-size:18px">Repasemos las palabras que fallaste:</p>'+
+      falladas.map(f=>'<div class="review-item"><b>'+f.texto+'</b><br>'+f.explicacion+'</div>').join('');
+  }
+}
+
+// Muestra el certificado final con el nombre y el puntaje del jugador individual
+function irADiploma(){
+  document.getElementById('review').style.display='none';
+  document.getElementById('diploma').style.display='block';
+  document.getElementById('diplomaName').textContent=nombreEstudiante;
+  document.getElementById('finalScore').textContent='Puntaje final: '+puntaje+' puntos';
+  lanzarConfeti();
+}
+
+/* ==========================================================================
+   MODO: COMPETENCIA (VARIOS JUGADORES)
+   Cada jugador tiene su propio mazo de 40 preguntas, su propio puntaje
+   y sus propias vidas. Los jugadores van respondiendo por turnos.
+   ========================================================================== */
+
+// Arranca la competencia: crea un jugador por cada nombre capturado
+function iniciarJuegoGrupal(){
+  ocultarTodasLasPantallas();
+  document.getElementById('game').style.display='block';
+  document.getElementById('playerGreeting').style.display='none';
+  document.getElementById('turnBanner').style.display='block';
+  document.getElementById('scoreboard').style.display='flex';
+  jugadores=nombresJugadoresPendientes.map(nombre=>({
+    nombre:nombre,
+    puntaje:0,
+    vidas:3,
+    falladas:[],
+    mazo:mezclar([...preguntas]).slice(0,40), // cada jugador tiene su propio orden de 40 preguntas
+    indice:0,
+    terminado:false
+  }));
+  indiceJugadorActual=-1;
+  siguienteTurno();
+}
+
+// Refresca la barra de información mostrando los datos de quien tiene el turno
+function actualizarInfoGrupal(){
+  const j=jugadores[indiceJugadorActual];
+  document.getElementById('score').textContent=j.puntaje;
+  document.getElementById('lives').textContent=Math.max(j.vidas,0);
+  document.getElementById('count').textContent=j.indice+1;
+  document.getElementById('bar').style.width=(j.indice/40*100)+'%';
+  mostrarMarcador();
+}
+
+// Dibuja las tarjetas de todos los jugadores (nombre, puntos y corazones de vida)
+function mostrarMarcador(){
+  const marcador=document.getElementById('scoreboard');
+  marcador.innerHTML=jugadores.map((j,i)=>{
+    let clase='player-card'+(i===indiceJugadorActual&&!j.terminado?' active':'')+(j.terminado?' eliminated':'');
+    let vidasRestantes=Math.max(j.vidas,0);
+    let corazones='❤️'.repeat(vidasRestantes)+'🖤'.repeat(3-vidasRestantes);
+    return '<div class="'+clase+'"><div class="pname">'+j.nombre+'</div><div class="pscore">'+j.puntaje+' pts</div><div class="plives">'+corazones+'</div></div>';
+  }).join('');
+}
+
+// Pasa el turno al siguiente jugador que aún no haya terminado su partida.
+// Si ya todos terminaron, cierra la competencia y muestra los resultados.
+function siguienteTurno(){
+  let intentos=0;
+  do{
+    indiceJugadorActual=(indiceJugadorActual+1)%jugadores.length;
+    intentos++;
+  }while(jugadores[indiceJugadorActual].terminado && intentos<=jugadores.length);
+  if(jugadores[indiceJugadorActual].terminado){
+    terminarJuegoGrupal();
+    return;
+  }
+  cargarPreguntaDelTurno();
+}
+
+// Muestra la pregunta que le corresponde al jugador cuyo turno es ahora
+function cargarPreguntaDelTurno(){
+  const j=jugadores[indiceJugadorActual];
+  if(j.indice>=40 || j.vidas<=0){
+    j.terminado=true; // este jugador ya no tiene más preguntas o se quedó sin vidas
+    siguienteTurno();
+    return;
+  }
+  respondido=false;
+  habilitarBotones(true);
+  document.getElementById('turnBanner').textContent='🎯 Turno de: '+j.nombre+'  ('+(j.indice+1)+'/40)';
+  const p=j.mazo[j.indice];
+  document.getElementById('question').textContent=p.texto;
+  document.getElementById('hint').textContent=p.pista;
+  document.getElementById('result').textContent='';
+  actualizarInfoGrupal();
+  iniciarTemporizador(()=>{
+    // se acabó el tiempo del jugador en turno: cuenta como fallo
+    respondido=true;
+    habilitarBotones(false);
+    j.vidas--;
+    j.falladas.push({texto:p.texto,explicacion:p.explicacion});
+    sonidoIncorrecto();
+    document.getElementById('result').innerHTML='⏰ Tiempo agotado para '+j.nombre+'.<br>'+p.explicacion;
+    document.getElementById('result').style.color='red';
+    j.indice++;
+    actualizarInfoGrupal();
+    setTimeout(()=>{siguienteTurno();},2600);
+  });
+}
+
+// Procesa la respuesta del jugador en turno durante la competencia
+function responderGrupal(tipoElegido){
+  if(respondido)return;
+  respondido=true;
+  habilitarBotones(false);
+  clearInterval(temporizador);
+  const j=jugadores[indiceJugadorActual];
+  const p=j.mazo[j.indice];
+  if(tipoElegido===p.tipo){
+    j.puntaje+=10;
+    sonidoCorrecto();
+    document.getElementById('result').innerHTML='✅ ¡Correcto, '+j.nombre+'!<br>'+p.explicacion;
+    document.getElementById('result').style.color='green';
+  }else{
+    j.puntaje=Math.max(0,j.puntaje-5);
+    j.vidas--;
+    sonidoIncorrecto();
+    j.falladas.push({texto:p.texto,explicacion:p.explicacion});
+    document.getElementById('result').innerHTML='❌ Incorrecto, '+j.nombre+'.<br>'+p.explicacion;
+    document.getElementById('result').style.color='red';
+  }
+  j.indice++;
+  actualizarInfoGrupal();
+  setTimeout(()=>{siguienteTurno();},2600);
+}
+
+// Se llama cuando ya todos los jugadores terminaron (o quedaron sin vidas)
+function terminarJuegoGrupal(){
+  clearInterval(temporizador);
+  document.getElementById('game').style.display='none';
+  document.getElementById('ranking').style.display='block';
+  mostrarClasificacion();
+}
+
+// Ordena a los jugadores por puntaje (y por vidas en caso de empate) y arma la tabla final
+function mostrarClasificacion(){
+  const ordenados=[...jugadores].sort((a,b)=>b.puntaje-a.puntaje || b.vidas-a.vidas);
+  const medallas=['🥇','🥈','🥉'];
+  document.getElementById('rankingList').innerHTML=ordenados.map((j,i)=>{
+    const medalla=medallas[i]||'🎖️';
+    return '<div class="review-item" style="border-left-color:#1565c0;background:#e3f2fd"><b>'+medalla+' '+j.nombre+'</b> — '+j.puntaje+' puntos ('+Math.max(j.vidas,0)+' vidas restantes)</div>';
+  }).join('');
+  const selector=document.getElementById('reviewSelect');
+  selector.innerHTML=jugadores.map((j,i)=>'<option value="'+i+'">'+j.nombre+'</option>').join('');
+  mostrarRepasoJugador();
+}
+
+// Muestra las palabras falladas del jugador elegido en el menú desplegable
+function mostrarRepasoJugador(){
+  const indice=parseInt(document.getElementById('reviewSelect').value||0,10);
+  const j=jugadores[indice];
+  const caja=document.getElementById('multiReviewList');
+  if(!j.falladas.length){
+    caja.innerHTML='<div class="review-empty">🎉 '+j.nombre+' no falló ninguna palabra.</div>';
+  }else{
+    caja.innerHTML=j.falladas.map(f=>'<div class="review-item"><b>'+f.texto+'</b><br>'+f.explicacion+'</div>').join('');
+  }
+}
+
+// Muestra el certificado del jugador con más puntos (el campeón de la competencia)
+function mostrarDiplomaCampeon(){
+  const ordenados=[...jugadores].sort((a,b)=>b.puntaje-a.puntaje || b.vidas-a.vidas);
+  const campeon=ordenados[0];
+  document.getElementById('ranking').style.display='none';
+  document.getElementById('diploma').style.display='block';
+  document.getElementById('diplomaName').textContent=campeon.nombre;
+  document.getElementById('finalScore').textContent='🥇 Campeón — Puntaje final: '+campeon.puntaje+' puntos';
+  lanzarConfeti();
+}
+
+/* ==========================================================================
+   NAVEGACIÓN GENERAL (botones "Inicio" y "Reiniciar")
+   ========================================================================== */
+
+// Vuelve directamente a la pantalla de inicio (sin detener el cronómetro)
+function volverAlInicio(){
+  ocultarTodasLasPantallas();
+  document.getElementById('start').style.display='block';
+}
+
+// Botón "🏠 Volver al inicio": detiene el cronómetro (por si había una pregunta activa) y vuelve al inicio
+function irAlInicio(){
+  clearInterval(temporizador);
+  volverAlInicio();
+}
+
+// Botón "🔄 Reiniciar / Jugar nuevamente": vuelve a empezar en el mismo modo en el que se estaba jugando
+function reiniciarJuego(){
+  if(modoJuego==="multi"){
+    iniciarJuegoGrupal();
+  }else{
+    iniciarJuegoIndividual();
+  }
+}
+</script>
+
+</body>
+</html>
